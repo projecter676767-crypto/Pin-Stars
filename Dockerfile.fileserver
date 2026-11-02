@@ -1,0 +1,19 @@
+# Multi-stage Docker build for the ZOVserver FileServer.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY ["src/dist-files/ZOVserver.DistFiles.FileServer/ZOVserver.DistFiles.FileServer/ZOVserver.DistFiles.FileServer.csproj", "src/dist-files/ZOVserver.DistFiles.FileServer/ZOVserver.DistFiles.FileServer/"]
+RUN dotnet restore "src/dist-files/ZOVserver.DistFiles.FileServer/ZOVserver.DistFiles.FileServer/ZOVserver.DistFiles.FileServer.csproj"
+
+COPY . .
+WORKDIR /src/src/dist-files/ZOVserver.DistFiles.FileServer/ZOVserver.DistFiles.FileServer
+RUN dotnet publish "ZOVserver.DistFiles.FileServer.csproj" --configuration Release --output /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_URLS=http://0.0.0.0:10000
+EXPOSE 10000
+
+ENTRYPOINT ["dotnet", "ZOVserver.DistFiles.FileServer.dll"]

@@ -54,9 +54,11 @@ public static class Program
         app.MapGet("/",
             () => "FileServerService: a service for storing, administering, and retrieving files");
 
-        var filesPath = Path.Combine(Directory.GetCurrentDirectory(), "Files");
-        if (!Directory.Exists(filesPath))
-            Directory.CreateDirectory(filesPath);
+        var filesPath = Path.GetFullPath(
+            builder.Configuration["FileStorage:RootPath"]
+            ?? Path.Combine(Directory.GetCurrentDirectory(), "Files"));
+
+        Directory.CreateDirectory(filesPath);
 
         Console.WriteLine(Assembly.GetExecutingAssembly().GetName().Name + " started!");
         app.Run();

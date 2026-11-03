@@ -6,13 +6,25 @@ using ZOVserver.Shared.Contracts.Proto;
 
 namespace ZOVserver.DistFiles.FileServer.Services;
 
-public class FileServerGrpcService(string rootPath = "Files") : FileServerService.FileServerServiceBase
+public class FileServerGrpcService(IConfiguration configuration) : FileServerService.FileServerServiceBase
 {
-    private readonly string _rootPath = Path.GetFullPath(rootPath);
+    private readonly string _rootPath = Path.GetFullPath(
+        configuration["FileStorage:RootPath"] ?? Path.Combine(Directory.GetCurrentDirectory(), "Files"));
+
+    private string ResolvePath(string relativePath)
+    {
+        var fullPath = Path.GetFullPath(Path.Combine(_rootPath, relativePath));
+        var rootPrefix = _rootPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        if (fullPath == _rootPath || !fullPath.StartsWith(rootPrefix, StringComparison.Ordinal))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Path is outside the file storage directory"));
+
+        return fullPath;
+    }
 
     public override async Task<UploadResponse> UploadFile(UploadRequest request, ServerCallContext context)
     {
-        var fullPath = Path.Combine(_rootPath, request.TargetPath);
+        var fullPath = ResolvePath(request.TargetPath);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
 
         await File.WriteAllBytesAsync(fullPath, request.ChunkData.ToByteArray(), context.CancellationToken);
@@ -27,7 +39,7 @@ public class FileServerGrpcService(string rootPath = "Files") : FileServerServic
 
     public override async Task<UploadResponse> UpdateFile(UploadRequest request, ServerCallContext context)
     {
-        var fullPath = Path.Combine(_rootPath, request.TargetPath);
+        var fullPath = ResolvePath(request.TargetPath);
         if (!File.Exists(fullPath))
             throw new RpcException(new Status(StatusCode.NotFound, "File not found"));
 
@@ -43,7 +55,7 @@ public class FileServerGrpcService(string rootPath = "Files") : FileServerServic
 
     public override Task<DeleteResponse> DeleteFile(FileRequest request, ServerCallContext context)
     {
-        var fullPath = Path.Combine(_rootPath, request.Path);
+        var fullPath = ResolvePath(request.Path);
         if (!File.Exists(fullPath))
             return Task.FromResult(new DeleteResponse { Success = false, Message = "File not found" });
 
@@ -51,8 +63,9 @@ public class FileServerGrpcService(string rootPath = "Files") : FileServerServic
 
         var directory = Path.GetDirectoryName(fullPath);
 
-        while (directory != null && directory.StartsWith(_rootPath)
-                                 && directory != _rootPath
+        var rootPrefix = _rootPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        while (directory != null && directory.StartsWith(rootPrefix, StringComparison.Ordinal)
                                  && Directory.Exists(directory))
             try
             {
@@ -89,7 +102,7 @@ public class FileServerGrpcService(string rootPath = "Files") : FileServerServic
 
     public override async Task<FileResponse> GetFile(FileRequest request, ServerCallContext context)
     {
-        var filePath = Path.Combine(_rootPath, request.Path);
+        var filePath = ResolvePath(request.Path);
         if (!File.Exists(filePath))
             throw new RpcException(new Status(StatusCode.NotFound, "File not found"));
 

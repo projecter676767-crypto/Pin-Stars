@@ -1,0 +1,26 @@
+{
+  "name": "Pin Stars server (.NET 10)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "10.0"
+    }
+  },
+  "forwardPorts": [9339, 9449, 9559, 9669, 9779, 10000],
+  "portsAttributes": {
+    "9339": { "label": "Game TCP 9339", "protocol": "http", "onAutoForward": "notify" },
+    "9449": { "label": "Game TCP 9449", "protocol": "http", "onAutoForward": "notify" },
+    "9559": { "label": "Game TCP 9559", "protocol": "http", "onAutoForward": "notify" },
+    "9669": { "label": "Game TCP 9669", "protocol": "http", "onAutoForward": "notify" },
+    "9779": { "label": "Game TCP 9779", "protocol": "http", "onAutoForward": "notify" },
+    "10000": { "label": "FileServer gRPC/HTTP", "protocol": "http", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  }
+}

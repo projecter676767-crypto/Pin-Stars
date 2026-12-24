@@ -295,11 +295,7 @@ public class TcpGameMessageManager(LaserHighLevelTcpSession session) : ITcpGameM
         if (clientHelloMessage.A2 != 1945)
             return -1;
 
-        if (clientHelloMessage.A3 != Fingerprint.GetMajorVersion())
-            return -1;
-
-        if (clientHelloMessage.A5 != Fingerprint.GetBuildVersion())
-            return -1;
+        // Version checks are intentionally disabled so compatible patched clients can reach login.
 
         var chsbyte =
             GoodbyeMyLoveGoodbye.ChvR(clientHelloMessage.A7, clientHelloMessage.A8, clientHelloMessage.A6, 67);
@@ -399,20 +395,7 @@ public class TcpGameMessageManager(LaserHighLevelTcpSession session) : ITcpGameM
                 Reason = LocalizationCache.GetTranslation(loginMessage.PreferredLanguage, 0)
             });
 
-        var invalidClient = !loginMessage.ResourceSha.Equals(Fingerprint.GetResourceSha()) ||
-                            !loginMessage.ClientMajor.Equals(Fingerprint.GetMajorVersion()) ||
-                            !loginMessage.ClientBuild.Equals(Fingerprint.GetBuildVersion()) ||
-                            !loginMessage.AppVersion.Equals(
-                                $"{Fingerprint.GetMajorVersion()}.{Fingerprint.GetBuildVersion()}");
-
-        if (invalidClient)
-            return await SendMessageAsync(new LoginFailedMessage
-            {
-                Capacity = 300,
-                ErrorCode = 1,
-                Reason = LocalizationCache.GetTranslation(loginMessage.PreferredLanguage, 2),
-                UpdateUrl = "https://t.me/ZOVserver"
-            });
+        // Skip the client/resource version gate; protocol and Android checks remain in place.
 
         if (EventsManager.GetMaintenanceSecondsLeft() > 0)
             return await SendMessageAsync(new LoginFailedMessage

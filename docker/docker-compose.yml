@@ -128,20 +128,24 @@ services:
           memory: 512M
   
   seaweedfs-create-buckets:
-    image: minio/mc
-    container_name: zovserver-minio-mc
+    image: amazon/aws-cli:2.44.1
+    container_name: zovserver-create-buckets
     depends_on:
       - seaweedfs-s3
-    entrypoint: >
-      /bin/sh -c "
-      until (/usr/bin/mc alias set myseaweed http://seaweedfs-s3:8333/ any_access_key any_secret_key) do 
-        echo 'Waiting for SeaweedFS S3...' && sleep 1; 
+    environment:
+      AWS_ACCESS_KEY_ID: any_access_key
+      AWS_SECRET_ACCESS_KEY: any_secret_key
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_EC2_METADATA_DISABLED: "true"
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      until aws --endpoint-url=http://seaweedfs-s3:8333 s3 ls >/dev/null 2>&1; do
+        echo 'Waiting for SeaweedFS S3...' && sleep 1;
       done;
-      /usr/bin/mc mb myseaweed/mimir-data || echo 'Bucket mimir-data already exists';
-      /usr/bin/mc mb myseaweed/mimir-rules || echo 'Bucket mimir-rules already exists';
-      /usr/bin/mc mb myseaweed/mimir-alerts || echo 'Bucket mimir-alerts already exists';
-      exit 0;
-      "
+      for bucket in mimir-data mimir-rules mimir-alerts; do
+        aws --endpoint-url=http://seaweedfs-s3:8333 s3 mb "s3://$bucket" ||
+          echo "Bucket $bucket already exists or could not be created";
+      done
 
   mimir:
     image: grafana/mimir:latest

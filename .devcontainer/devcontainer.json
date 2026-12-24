@@ -6,14 +6,44 @@
       "version": "10.0"
     }
   },
-  "forwardPorts": [9339, 9449, 9559, 9669, 9779, 10000],
+  "forwardPorts": [
+    5102,
+    9339,
+    9449,
+    9559,
+    9669,
+    9779,
+    10000
+  ],
   "portsAttributes": {
-    "9339": { "label": "Game TCP 9339", "onAutoForward": "notify" },
-    "9449": { "label": "Game TCP 9449", "onAutoForward": "notify" },
-    "9559": { "label": "Game TCP 9559", "onAutoForward": "notify" },
-    "9669": { "label": "Game TCP 9669", "onAutoForward": "notify" },
-    "9779": { "label": "Game TCP 9779", "onAutoForward": "notify" },
-    "10000": { "label": "FileServer gRPC/HTTP", "onAutoForward": "notify" }
+    "5102": {
+      "label": "FileServer for local cluster",
+      "onAutoForward": "notify"
+    },
+    "9339": {
+      "label": "Game TCP 9339",
+      "onAutoForward": "notify"
+    },
+    "9449": {
+      "label": "Game TCP 9449",
+      "onAutoForward": "notify"
+    },
+    "9559": {
+      "label": "Game TCP 9559",
+      "onAutoForward": "notify"
+    },
+    "9669": {
+      "label": "Game TCP 9669",
+      "onAutoForward": "notify"
+    },
+    "9779": {
+      "label": "Game TCP 9779",
+      "onAutoForward": "notify"
+    },
+    "10000": {
+      "label": "FileServer gRPC/HTTP",
+      "onAutoForward": "notify"
+    }
   },
   "customizations": {
     "vscode": {

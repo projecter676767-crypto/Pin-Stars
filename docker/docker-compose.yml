@@ -137,16 +137,18 @@ services:
       AWS_SECRET_ACCESS_KEY: any_secret_key
       AWS_DEFAULT_REGION: us-east-1
       AWS_EC2_METADATA_DISABLED: "true"
-    entrypoint: ["/bin/sh", "-ec"]
-    command: |
-      until aws --endpoint-url=http://seaweedfs-s3:8333 s3 ls >/dev/null 2>&1; do
-        echo 'Waiting for SeaweedFS S3...'
-        sleep 1
-      done
-      for bucket in mimir-data mimir-rules mimir-alerts; do
-        aws --endpoint-url=http://seaweedfs-s3:8333 s3 mb "s3://$$bucket" ||
-          echo "Bucket $$bucket already exists or could not be created"
-      done
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        until aws --endpoint-url=http://seaweedfs-s3:8333 s3 ls >/dev/null 2>&1; do
+          echo 'Waiting for SeaweedFS S3...'
+          sleep 1
+        done
+        for bucket in mimir-data mimir-rules mimir-alerts; do
+          aws --endpoint-url=http://seaweedfs-s3:8333 s3 mb "s3://$$bucket" ||
+            echo "Bucket $$bucket already exists or could not be created"
+        done
   mimir:
     image: grafana/mimir:latest
     container_name: zovserver-mimir

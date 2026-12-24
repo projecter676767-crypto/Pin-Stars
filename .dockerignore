@@ -1,0 +1,13 @@
+# Local build artifacts
+build/
+**/bin/
+**/obj/
+.git/
+.github/
+.vscode/
+.idea/
+
+# Local development files
+*.log
+.env
+.env.*
